@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { FiDownload, FiFilter, FiBarChart2, FiBook, FiCheckCircle } from 'react-icons/fi';
+import { FiDownload, FiFilter, FiBook, FiCheckCircle } from 'react-icons/fi';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { Table, Pagination } from '../components/ui/Table';
 import { reportService } from '../services/dashboardService';
 import { useToast } from '../context/ToastContext';
@@ -19,6 +21,7 @@ export default function ReportsPage() {
   const [page, setPage] = useState(1);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   const fetchReport = useCallback(async () => {
     setLoading(true);
@@ -48,6 +51,84 @@ export default function ReportsPage() {
     setEndDate('');
   };
 
+  const handleExportPDF = async () => {
+    setExporting(true);
+    try {
+      // Ambil SEMUA data sesuai filter aktif (bukan cuma 1 halaman)
+      const params = { page: 1, limit: 10000 };
+      if (startDate) params.startDate = startDate;
+      if (endDate) params.endDate = endDate;
+
+      const res = activeTab === 'borrow'
+        ? await reportService.getBorrowReport(params)
+        : await reportService.getReturnReport(params);
+
+      const rows = res.data.data;
+      if (rows.length === 0) {
+        toast.error('No data to export');
+        return;
+      }
+
+      const doc = new jsPDF();
+      const title = activeTab === 'borrow' ? 'Borrow Report' : 'Return Report';
+
+      doc.setFontSize(14);
+      doc.text('Faculty of Science and Technology Library', 14, 15);
+      doc.setFontSize(11);
+      doc.text(title, 14, 22);
+      doc.setFontSize(9);
+      const rangeText = startDate || endDate
+        ? `Period: ${startDate ? formatDate(startDate) : '...'} - ${endDate ? formatDate(endDate) : '...'}`
+        : 'Period: All time';
+      doc.text(rangeText, 14, 28);
+      doc.text(`Generated: ${new Date().toLocaleString('id-ID')}`, 14, 33);
+
+      const head = activeTab === 'borrow'
+        ? [['No', 'Member', 'Student ID', 'Book', 'Borrow Date', 'Due Date', 'Status']]
+        : [['No', 'Member', 'Student ID', 'Book', 'Borrow Date', 'Return Date', 'Fine']];
+
+      const body = rows.map((row, idx) => {
+        if (activeTab === 'borrow') {
+          const overdue = new Date() > new Date(row.dueDate);
+          return [
+            idx + 1,
+            row.member?.name || '-',
+            row.member?.studentId || '-',
+            row.book?.title || '-',
+            formatDate(row.borrowDate),
+            formatDate(row.dueDate),
+            overdue ? 'Overdue' : 'Active',
+          ];
+        }
+        return [
+          idx + 1,
+          row.member?.name || '-',
+          row.member?.studentId || '-',
+          row.book?.title || '-',
+          formatDate(row.borrowDate),
+          formatDate(row.returnDate),
+          row.fine > 0 ? formatRupiah(row.fine) : '-',
+        ];
+      });
+
+      autoTable(doc, {
+        startY: 38,
+        head,
+        body,
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [37, 99, 235] },
+      });
+
+      const fileName = `${activeTab}-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+      doc.save(fileName);
+      toast.success('Report exported successfully');
+    } catch (err) {
+      toast.error('Failed to export report');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const borrowColumns = [
     {
       key: 'no',
@@ -75,11 +156,7 @@ export default function ReportsPage() {
         </div>
       ),
     },
-    {
-      key: 'borrowDate',
-      label: 'Borrow Date',
-      render: (row) => formatDate(row.borrowDate),
-    },
+    { key: 'borrowDate', label: 'Borrow Date', render: (row) => formatDate(row.borrowDate) },
     {
       key: 'dueDate',
       label: 'Due Date',
@@ -128,16 +205,8 @@ export default function ReportsPage() {
         </div>
       ),
     },
-    {
-      key: 'borrowDate',
-      label: 'Borrow Date',
-      render: (row) => formatDate(row.borrowDate),
-    },
-    {
-      key: 'returnDate',
-      label: 'Return Date',
-      render: (row) => formatDate(row.returnDate),
-    },
+    { key: 'borrowDate', label: 'Borrow Date', render: (row) => formatDate(row.borrowDate) },
+    { key: 'returnDate', label: 'Return Date', render: (row) => formatDate(row.returnDate) },
     {
       key: 'fine',
       label: 'Fine',
@@ -147,14 +216,9 @@ export default function ReportsPage() {
         </span>
       ),
     },
-    {
-      key: 'status',
-      label: 'Status',
-      render: () => <span className="badge-returned">Returned</span>,
-    },
+    { key: 'status', label: 'Status', render: () => <span className="badge-returned">Returned</span> },
   ];
 
-  // Re-add index to render
   const columnsWithIndex = (columns) =>
     columns.map((col) =>
       col.key === 'no'
@@ -164,15 +228,16 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-secondary-800">Reports</h2>
           <p className="text-sm text-secondary-500">View borrow and return transaction history</p>
         </div>
+        <button onClick={handleExportPDF} disabled={exporting} className="btn-secondary flex items-center gap-2">
+          <FiDownload size={16} /> {exporting ? 'Exporting...' : 'Export PDF'}
+        </button>
       </div>
 
-      {/* Summary cards */}
       <div className="grid grid-cols-2 gap-4">
         <div
           className={`card cursor-pointer border-2 transition-all ${activeTab === 'borrow' ? 'border-primary-500 bg-primary-50' : 'border-secondary-200 hover:border-secondary-300'}`}
@@ -205,9 +270,7 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      {/* Report table */}
       <div className="card p-0 overflow-hidden">
-        {/* Tab header + filters */}
         <div className="px-4 pt-4 border-b border-secondary-200">
           <div className="flex items-center justify-between flex-wrap gap-3 pb-3">
             <div className="flex gap-1 bg-secondary-100 rounded-lg p-1">
@@ -224,7 +287,6 @@ export default function ReportsPage() {
               ))}
             </div>
 
-            {/* Date filters */}
             <div className="flex items-center gap-2 flex-wrap">
               <FiFilter size={14} className="text-secondary-400" />
               <input
@@ -244,10 +306,7 @@ export default function ReportsPage() {
                 placeholder="To"
               />
               {(startDate || endDate) && (
-                <button
-                  onClick={handleClearFilter}
-                  className="text-xs text-secondary-500 hover:text-secondary-700 underline"
-                >
+                <button onClick={handleClearFilter} className="text-xs text-secondary-500 hover:text-secondary-700 underline">
                   Clear
                 </button>
               )}

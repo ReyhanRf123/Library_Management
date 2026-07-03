@@ -11,16 +11,15 @@ export function Table({ columns, data, loading, emptyMessage = 'No data found' }
       </div>
     );
   }
-
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-secondary-200">
+          <tr className="border-b-2 border-secondary-800">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className="text-left px-4 py-3 text-xs font-semibold text-secondary-500 uppercase tracking-wider whitespace-nowrap"
+                className="text-left px-4 py-3 text-[11px] font-mono font-semibold text-secondary-500 uppercase tracking-wider whitespace-nowrap"
                 style={{ width: col.width }}
               >
                 {col.label}
@@ -37,7 +36,7 @@ export function Table({ columns, data, loading, emptyMessage = 'No data found' }
             </tr>
           ) : (
             data.map((row, idx) => (
-              <tr key={row._id || idx} className="border-b border-secondary-100 hover:bg-secondary-50 transition-colors">
+              <tr key={row._id || idx} className="border-b border-secondary-100 hover:bg-gold-50/40 transition-colors">
                 {columns.map((col) => (
                   <td key={col.key} className="px-4 py-3 text-secondary-700">
                     {col.render ? col.render(row) : row[col.key] ?? '—'}
@@ -57,27 +56,26 @@ export function Pagination({ pagination, onPageChange }) {
   const { page, pages, total, limit } = pagination;
   const start = (page - 1) * limit + 1;
   const end = Math.min(page * limit, total);
-
   return (
     <div className="flex items-center justify-between px-4 py-3 border-t border-secondary-200">
-      <p className="text-sm text-secondary-500">
-        Showing <span className="font-medium">{start}–{end}</span> of <span className="font-medium">{total}</span> results
+      <p className="text-sm text-secondary-500 font-mono">
+        <span className="font-medium text-secondary-700">{start}–{end}</span> of <span className="font-medium text-secondary-700">{total}</span>
       </p>
       <div className="flex items-center gap-2">
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="p-1.5 rounded-lg border border-secondary-200 text-secondary-600 hover:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="p-1.5 rounded-md border border-secondary-200 text-secondary-600 hover:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <FiChevronLeft size={16} />
         </button>
-        <span className="text-sm text-secondary-600 px-2">
+        <span className="text-sm text-secondary-600 px-2 font-mono">
           {page} / {pages}
         </span>
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= pages}
-          className="p-1.5 rounded-lg border border-secondary-200 text-secondary-600 hover:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="p-1.5 rounded-md border border-secondary-200 text-secondary-600 hover:bg-secondary-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <FiChevronRight size={16} />
         </button>

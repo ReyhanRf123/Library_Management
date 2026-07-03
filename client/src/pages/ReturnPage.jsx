@@ -167,12 +167,12 @@ export default function ReturnPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-secondary-800">Book Return</h2>
+          <h2 className="text-xl font-display font-semibold text-secondary-800">Book Return</h2>
           <p className="text-sm text-secondary-500">Process book returns and calculate fines</p>
         </div>
-        <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-          <FiAlertCircle className="text-amber-500 shrink-0" size={16} />
-          <p className="text-xs text-amber-700">Fine: <strong>Rp 1,000</strong> per overdue day</p>
+        <div className="flex items-center gap-2 bg-gold-50 border border-gold-200 rounded-lg px-3 py-2">
+          <FiAlertCircle className="text-gold-600 shrink-0" size={16} />
+          <p className="text-xs text-gold-700 font-mono">Fine: <strong>Rp 1,000</strong> per overdue day</p>
         </div>
       </div>
 

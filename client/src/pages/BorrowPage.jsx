@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { FiPlus } from 'react-icons/fi';
+import { FiPlus, FiCheck, FiX, FiClock } from 'react-icons/fi';
 import { Table, Pagination } from '../components/ui/Table';
 import { SearchInput } from '../components/ui/FormComponents';
 import BorrowFormModal from '../components/borrow/BorrowFormModal';
+import ApproveRequestModal from '../components/borrow/ApproveRequestModal';
+import RejectRequestModal from '../components/borrow/RejectRequestModal';
 import StatusBadge from '../components/ui/StatusBadge';
 import { borrowingService } from '../services/borrowingService';
 import { useToast } from '../context/ToastContext';
@@ -18,6 +20,12 @@ export default function BorrowPage() {
   const [page, setPage] = useState(1);
   const [formModal, setFormModal] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  const [pendingRequests, setPendingRequests] = useState([]);
+  const [pendingLoading, setPendingLoading] = useState(true);
+  const [approveModal, setApproveModal] = useState(null);
+  const [rejectModal, setRejectModal] = useState(null);
+  const [processing, setProcessing] = useState(false);
 
   const debouncedSearch = useDebounce(search);
 
@@ -36,7 +44,20 @@ export default function BorrowPage() {
     }
   }, [page, debouncedSearch]);
 
+  const fetchPending = useCallback(async () => {
+    setPendingLoading(true);
+    try {
+      const res = await borrowingService.getPending();
+      setPendingRequests(res.data.data);
+    } catch {
+      toast.error('Failed to fetch pending requests');
+    } finally {
+      setPendingLoading(false);
+    }
+  }, []);
+
   useEffect(() => { fetchBorrowings(); }, [fetchBorrowings]);
+  useEffect(() => { fetchPending(); }, [fetchPending]);
   useEffect(() => { setPage(1); }, [debouncedSearch]);
 
   const handleSubmit = async (data) => {
@@ -50,6 +71,35 @@ export default function BorrowPage() {
       toast.error(err.response?.data?.message || 'Failed to create borrowing');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleApprove = async (dueDate) => {
+    setProcessing(true);
+    try {
+      await borrowingService.approve(approveModal._id, dueDate);
+      toast.success('Request approved');
+      setApproveModal(null);
+      fetchPending();
+      fetchBorrowings();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to approve request');
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handleReject = async (reason) => {
+    setProcessing(true);
+    try {
+      await borrowingService.reject(rejectModal._id, reason);
+      toast.success('Request rejected');
+      setRejectModal(null);
+      fetchPending();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to reject request');
+    } finally {
+      setProcessing(false);
     }
   };
 
@@ -94,7 +144,7 @@ export default function BorrowPage() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-secondary-800">Borrow</h2>
@@ -103,6 +153,51 @@ export default function BorrowPage() {
         <button onClick={() => setFormModal(true)} className="btn-primary">
           <FiPlus size={16} /> New Borrowing
         </button>
+      </div>
+
+      <div className="card p-0 overflow-hidden">
+        <div className="p-4 border-b border-secondary-200 flex items-center gap-2">
+          <FiClock className="text-amber-500" size={18} />
+          <h3 className="font-semibold text-secondary-800">Pending Requests</h3>
+          {pendingRequests.length > 0 && (
+            <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">
+              {pendingRequests.length}
+            </span>
+          )}
+        </div>
+        {pendingLoading ? (
+          <div className="p-6 text-center text-secondary-400 text-sm">Loading...</div>
+        ) : pendingRequests.length === 0 ? (
+          <div className="p-6 text-center text-secondary-400 text-sm">No pending requests</div>
+        ) : (
+          <div className="divide-y divide-secondary-100">
+            {pendingRequests.map((req) => (
+              <div key={req._id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p className="font-medium text-secondary-800 text-sm">{req.book?.title}</p>
+                  <p className="text-xs text-secondary-500">
+                    Requested by {req.member?.name} ({req.member?.studentId}) · {formatDate(req.borrowDate)}
+                  </p>
+                  <p className="text-xs text-secondary-400">Stock available: {req.book?.availableStock}</p>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setApproveModal(req)}
+                    className="flex items-center gap-1 bg-green-600 hover:bg-green-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg"
+                  >
+                    <FiCheck size={14} /> Approve
+                  </button>
+                  <button
+                    onClick={() => setRejectModal(req)}
+                    className="flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg"
+                  >
+                    <FiX size={14} /> Reject
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="card p-0 overflow-hidden">
@@ -115,12 +210,9 @@ export default function BorrowPage() {
         <Pagination pagination={pagination} onPageChange={setPage} />
       </div>
 
-      <BorrowFormModal
-        isOpen={formModal}
-        onClose={() => setFormModal(false)}
-        onSubmit={handleSubmit}
-        loading={saving}
-      />
+      <BorrowFormModal isOpen={formModal} onClose={() => setFormModal(false)} onSubmit={handleSubmit} loading={saving} />
+      <ApproveRequestModal isOpen={!!approveModal} request={approveModal} onClose={() => setApproveModal(null)} onSubmit={handleApprove} loading={processing} />
+      <RejectRequestModal isOpen={!!rejectModal} request={rejectModal} onClose={() => setRejectModal(null)} onSubmit={handleReject} loading={processing} />
     </div>
   );
 }

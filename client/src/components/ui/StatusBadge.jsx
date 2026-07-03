@@ -3,10 +3,12 @@ export default function StatusBadge({ status }) {
     borrowed: 'badge-borrowed',
     returned: 'badge-returned',
     overdue: 'badge-overdue',
+    pending: 'badge-pending',
+    rejected: 'badge-rejected',
   };
   return (
     <span className={map[status] || 'badge-borrowed'}>
-      {status.charAt(0).toUpperCase() + status.slice(1)}
+      {status}
     </span>
   );
 }

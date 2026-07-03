@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FiMenu, FiLogOut, FiBell } from 'react-icons/fi';
+import { FiMenu, FiLogOut } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -14,7 +14,7 @@ const pageTitles = {
 };
 
 export default function Navbar({ onMenuClick }) {
-  const { logout, user } = useAuth();
+  const { logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -32,6 +32,7 @@ export default function Navbar({ onMenuClick }) {
   };
 
   const title = pageTitles[location.pathname] || 'Library System';
+  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
     <header className="h-16 bg-white border-b border-secondary-200 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-10">
@@ -42,13 +43,15 @@ export default function Navbar({ onMenuClick }) {
         >
           <FiMenu size={22} />
         </button>
-        <h2 className="text-lg font-semibold text-secondary-800">{title}</h2>
+        <div>
+          <h2 className="text-lg font-display font-semibold text-secondary-800 leading-tight">{title}</h2>
+          <p className="hidden sm:block text-[11px] text-secondary-400 font-mono uppercase tracking-wide">{today}</p>
+        </div>
       </div>
-
       <div className="flex items-center gap-3">
         <button
           onClick={handleLogout}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors
             ${confirming
               ? 'bg-red-600 text-white'
               : 'text-secondary-600 hover:bg-secondary-100'

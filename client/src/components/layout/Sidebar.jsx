@@ -15,37 +15,28 @@ const navItems = [
 
 export default function Sidebar({ isOpen, onClose }) {
   const { user } = useAuth();
-
   return (
     <>
-      {/* Mobile overlay */}
       {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-20 lg:hidden"
-          onClick={onClose}
-        />
+        <div className="fixed inset-0 bg-black/50 z-20 lg:hidden" onClick={onClose} />
       )}
-
-      {/* Sidebar */}
       <aside
         className={`
-          fixed top-0 left-0 h-full w-64 bg-secondary-800 z-30 transform transition-transform duration-300
+          fixed top-0 left-0 h-full w-64 bg-secondary-900 z-30 transform transition-transform duration-300
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}
           lg:translate-x-0 lg:static lg:z-auto
         `}
       >
-        {/* Logo */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-secondary-700">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-secondary-700/60">
           <div>
-            <h1 className="text-white font-bold text-base leading-tight">Faculty Library</h1>
-            <p className="text-secondary-400 text-xs mt-0.5">Science & Technology</p>
+            <h1 className="text-white font-display font-semibold text-lg leading-tight tracking-tight">Faculty Library</h1>
+            <p className="text-secondary-400 text-[11px] mt-0.5 font-mono uppercase tracking-wider">Science & Technology</p>
           </div>
           <button onClick={onClose} className="lg:hidden text-secondary-400 hover:text-white">
             <FiX size={20} />
           </button>
         </div>
 
-        {/* Nav */}
         <nav className="px-3 py-4 flex flex-col gap-1">
           {navItems.map(({ to, label, icon, exact }) => (
             <NavLink
@@ -54,10 +45,10 @@ export default function Sidebar({ isOpen, onClose }) {
               end={exact}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150
+                `relative flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors duration-150
                 ${isActive
-                  ? 'bg-primary-600 text-white'
-                  : 'text-secondary-300 hover:bg-secondary-700 hover:text-white'
+                  ? "bg-secondary-800 text-white before:content-[''] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:bg-gold-500 before:rounded-full"
+                  : 'text-secondary-400 hover:bg-secondary-800/60 hover:text-white'
                 }`
               }
             >
@@ -67,15 +58,14 @@ export default function Sidebar({ isOpen, onClose }) {
           ))}
         </nav>
 
-        {/* User info at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 px-4 py-4 border-t border-secondary-700">
+        <div className="absolute bottom-0 left-0 right-0 px-4 py-4 border-t border-secondary-700/60">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-primary-600 flex items-center justify-center text-white text-sm font-semibold">
+            <div className="w-8 h-8 rounded-full bg-gold-600 flex items-center justify-center text-white text-sm font-semibold font-mono">
               {user?.name?.charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-white text-sm font-medium truncate">{user?.name}</p>
-              <p className="text-secondary-400 text-xs capitalize">{user?.role}</p>
+              <p className="text-secondary-400 text-xs capitalize font-mono">{user?.role}</p>
             </div>
           </div>
         </div>

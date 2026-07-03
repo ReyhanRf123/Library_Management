@@ -90,7 +90,7 @@ export default function BookFormModal({ isOpen, onClose, onSubmit, book, loading
       <form onSubmit={handleSubmit} className="p-6 space-y-4">
         {/* Cover Image */}
         <div className="flex items-start gap-4">
-          <div className="w-24 h-32 rounded-lg border-2 border-dashed border-secondary-300 overflow-hidden bg-secondary-50 flex items-center justify-center shrink-0 relative">
+          <div className="w-24 h-32 rounded-lg border-2 border-dashed border-secondary-300 hover:border-gold-400 transition-colors overflow-hidden bg-secondary-50 flex items-center justify-center shrink-0 relative">
             {coverPreview ? (
               <>
                 <img src={coverPreview} alt="Cover" className="w-full h-full object-cover" />

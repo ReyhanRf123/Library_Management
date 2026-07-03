@@ -23,18 +23,18 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' })
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-secondary-900/60 backdrop-blur-sm"
         onClick={onClose}
       />
       <div
-        className={`relative bg-white rounded-xl shadow-2xl w-full ${sizes[size]} max-h-[90vh] flex flex-col`}
+        className={`relative bg-white rounded-lg shadow-2xl w-full ${sizes[size]} max-h-[90vh] flex flex-col border border-secondary-200`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-secondary-200 shrink-0">
-          <h3 className="text-lg font-semibold text-secondary-800">{title}</h3>
+          <h3 className="text-lg font-display font-semibold text-secondary-800">{title}</h3>
           <button
             onClick={onClose}
-            className="text-secondary-400 hover:text-secondary-700 p-1 rounded-lg hover:bg-secondary-100 transition-colors"
+            className="text-secondary-400 hover:text-secondary-700 p-1 rounded-md hover:bg-secondary-100 transition-colors"
           >
             <FiX size={20} />
           </button>

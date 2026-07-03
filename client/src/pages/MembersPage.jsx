@@ -124,7 +124,7 @@ export default function MembersPage() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-secondary-800">Members</h2>
+          <h2 className="text-xl font-display font-semibold text-secondary-800">Members</h2>
           <p className="text-sm text-secondary-500">Manage registered library members</p>
         </div>
         <button onClick={() => { setEditMember(null); setFormModal(true); }} className="btn-primary">

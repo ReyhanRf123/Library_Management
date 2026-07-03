@@ -34,6 +34,10 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <div>
+        <h2 className="text-xl font-display font-semibold text-secondary-800">Overview</h2>
+        <p className="text-sm text-secondary-500">Library activity at a glance</p>
+      </div>
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard

@@ -29,9 +29,9 @@ export default function LoginPage() {
     setErrors({});
     setLoading(true);
     try {
-      await login(form.email, form.password);
+      const loggedInUser = await login(form.email, form.password);
       toast.success('Welcome back!');
-      navigate('/');
+      navigate(loggedInUser.role === 'member' ? '/member' : '/');
     } catch (err) {
       const msg = err.response?.data?.message || 'Login failed. Please try again.';
       toast.error(msg);
@@ -46,23 +46,31 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-secondary-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Header */}
+    <div className="min-h-screen bg-secondary-50 flex items-center justify-center p-4 relative overflow-hidden">
+      <div
+        className="absolute inset-0 opacity-40 pointer-events-none"
+        style={{
+          backgroundImage: 'repeating-linear-gradient(to bottom, transparent, transparent 35px, #E7E5E4 35px, #E7E5E4 36px)',
+        }}
+      />
+
+      <div className="w-full max-w-md relative">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-600 rounded-2xl mb-4 shadow-lg">
-            <FiBook size={28} className="text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-secondary-900 rounded-2xl mb-4 shadow-lg">
+            <FiBook size={28} className="text-gold-400" />
           </div>
-          <h1 className="text-2xl font-bold text-secondary-800">Faculty Library</h1>
-          <p className="text-secondary-500 text-sm mt-1">Science and Technology Management System</p>
+          <h1 className="text-3xl font-display font-semibold text-secondary-900 tracking-tight">Faculty Library</h1>
+          <p className="text-secondary-500 text-sm mt-1 font-mono uppercase tracking-widest">Science & Technology · Access Card</p>
         </div>
 
-        {/* Card */}
-        <div className="card">
-          <h2 className="text-lg font-semibold text-secondary-800 mb-6">Sign in to continue</h2>
+        <div className="card relative">
+          <div className="absolute -top-3 -right-3 w-14 h-14 rounded-full border-2 border-gold-500 flex items-center justify-center bg-white rotate-6 shadow-sm">
+            <span className="font-mono text-[9px] text-gold-600 font-semibold leading-tight text-center">FST<br />LIB</span>
+          </div>
+
+          <h2 className="text-lg font-display font-semibold text-secondary-800 mb-6">Sign in to continue</h2>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Email */}
             <div>
               <label className="form-label">Email Address</label>
               <div className="relative">
@@ -80,9 +88,8 @@ export default function LoginPage() {
               {errors.email && <p className="form-error">{errors.email}</p>}
             </div>
 
-            {/* Password */}
             <div>
-              <label className="form-label">Password</label>
+              <label className="form-label">Password / Student ID (NIM)</label>
               <div className="relative">
                 <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary-400" size={16} />
                 <input
@@ -90,7 +97,7 @@ export default function LoginPage() {
                   name="password"
                   value={form.password}
                   onChange={handleChange}
-                  placeholder="Enter your password"
+                  placeholder="Password (Admin) or NIM (Member)"
                   className={`form-input pl-9 pr-10 ${errors.password ? 'border-red-400 focus:ring-red-400' : ''}`}
                   autoComplete="current-password"
                 />
@@ -121,9 +128,9 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 p-3 bg-secondary-50 rounded-lg">
-            <p className="text-xs text-secondary-500 text-center">
-              Default credentials: <span className="font-medium text-secondary-700">admin@library.ac.id</span> / <span className="font-medium text-secondary-700">admin123</span>
+          <div className="mt-6 p-3 bg-secondary-50 rounded-lg border border-dashed border-secondary-300">
+            <p className="text-xs text-secondary-500 text-center font-mono">
+              Default: <span className="font-medium text-secondary-700">admin@library.ac.id</span> / <span className="font-medium text-secondary-700">admin123</span>
             </p>
           </div>
         </div>

@@ -22,7 +22,7 @@ router.use(protect);
 router.get('/', getMembers);
 router.get('/:id', getMemberById);
 router.post('/', memberValidation, validate, createMember);
-router.put('/:id', validate, updateMember);
+router.put('/:id', memberValidation , validate, updateMember);
 router.delete('/:id', deleteMember);
 
 module.exports = router;

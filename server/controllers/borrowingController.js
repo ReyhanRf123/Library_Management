@@ -159,4 +159,116 @@ const getActiveBorrowings = async (req, res) => {
   }
 };
 
-module.exports = { getBorrowings, getBorrowingById, createBorrowing, returnBook, getActiveBorrowings };
+const getMyBorrowings = async (req, res) => {
+  try {
+    const borrowings = await Borrowing.find({ member: req.user._id })
+      .populate('book', 'title author')
+      .sort({ createdAt: -1 });
+    res.json({ success: true, data: borrowings });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const requestBorrowing = async (req, res) => {
+  try {
+    const { bookId } = req.body;
+
+    const book = await Book.findById(bookId);
+    if (!book) return res.status(404).json({ success: false, message: 'Book not found' });
+    if (book.availableStock < 1) {
+      return res.status(400).json({ success: false, message: 'This book is currently unavailable' });
+    }
+
+    const existing = await Borrowing.findOne({
+      member: req.user._id,
+      book: bookId,
+      status: { $in: ['pending', 'borrowed'] },
+    });
+    if (existing) {
+      return res.status(400).json({
+        success: false,
+        message: 'You already have a pending or active request for this book',
+      });
+    }
+
+    const borrowing = await Borrowing.create({
+      member: req.user._id,
+      book: bookId,
+      status: 'pending',
+      borrowDate: Date.now(),
+    });
+
+    const populated = await Borrowing.findById(borrowing._id).populate('book');
+    res.status(201).json({ success: true, message: 'Borrow request submitted', data: populated });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const getPendingBorrowings = async (req, res) => {
+  try {
+    const borrowings = await Borrowing.find({ status: 'pending' })
+      .populate('member', 'name studentId email')
+      .populate('book', 'title author availableStock')
+      .sort({ createdAt: 1 });
+    res.json({ success: true, data: borrowings });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const approveBorrowing = async (req, res) => {
+  try {
+    const { dueDate } = req.body;
+    if (!dueDate) return res.status(400).json({ success: false, message: 'Due date is required' });
+
+    const borrowing = await Borrowing.findById(req.params.id);
+    if (!borrowing) return res.status(404).json({ success: false, message: 'Request not found' });
+    if (borrowing.status !== 'pending') {
+      return res.status(400).json({ success: false, message: 'This request has already been processed' });
+    }
+
+    const book = await Book.findById(borrowing.book);
+    if (!book || book.availableStock < 1) {
+      return res.status(400).json({ success: false, message: 'No available stock for this book' });
+    }
+
+    borrowing.status = 'borrowed';
+    borrowing.dueDate = dueDate;
+    borrowing.processedBy = req.user._id;
+    await borrowing.save();
+
+    await Book.findByIdAndUpdate(borrowing.book, { $inc: { availableStock: -1 } });
+
+    const populated = await Borrowing.findById(borrowing._id).populate('member').populate('book');
+    res.json({ success: true, message: 'Request approved', data: populated });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+const rejectBorrowing = async (req, res) => {
+  try {
+    const { reason } = req.body;
+    const borrowing = await Borrowing.findById(req.params.id);
+    if (!borrowing) return res.status(404).json({ success: false, message: 'Request not found' });
+    if (borrowing.status !== 'pending') {
+      return res.status(400).json({ success: false, message: 'This request has already been processed' });
+    }
+
+    borrowing.status = 'rejected';
+    borrowing.rejectionReason = reason || 'No reason provided';
+    borrowing.processedBy = req.user._id;
+    await borrowing.save();
+
+    res.json({ success: true, message: 'Request rejected', data: borrowing });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+module.exports = {
+  getBorrowings, getBorrowingById, createBorrowing, returnBook, getActiveBorrowings,
+  getMyBorrowings, requestBorrowing, getPendingBorrowings, approveBorrowing, rejectBorrowing,
+};
