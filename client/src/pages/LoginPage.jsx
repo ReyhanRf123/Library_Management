@@ -80,7 +80,7 @@ export default function LoginPage() {
                   name="email"
                   value={form.email}
                   onChange={handleChange}
-                  placeholder="admin@library.ac.id"
+                  placeholder="Masukkan Email"
                   className={`form-input pl-9 ${errors.email ? 'border-red-400 focus:ring-red-400' : ''}`}
                   autoComplete="email"
                 />
@@ -127,12 +127,6 @@ export default function LoginPage() {
               )}
             </button>
           </form>
-
-          <div className="mt-6 p-3 bg-secondary-50 rounded-lg border border-dashed border-secondary-300">
-            <p className="text-xs text-secondary-500 text-center font-mono">
-              Default: <span className="font-medium text-secondary-700">admin@library.ac.id</span> / <span className="font-medium text-secondary-700">admin123</span>
-            </p>
-          </div>
         </div>
       </div>
     </div>
